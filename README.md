@@ -1,11 +1,6 @@
-# EKF-LIOMOT Public
+# EKF-LIOMOT
 ## 相对原版 LIMOT 的创新与优势
 
-> **文档性质**：算法改进说明 · 代码级对照
-> **基线版本**：LIMOT 原版（LIO-SAM 衍生的动态目标 SLAM）
-> **改进范围**：前端目标状态估计 / 动态点剔除 / 目标关联 / 后端因子图 / 系统鲁棒性
-> **新增源文件**：`ekf_object.h`、`bbox_normalization.h`
-> **深度改造文件**：`tracked_object.h`、`factorgraph_opt.h`、`structs.h`、`utility.h`、`mapOptmization.cpp`
 
 ---
 
@@ -248,7 +243,7 @@ EKF 后验 → 后端初值/先验 → 后端结果 → 覆盖 EKF → 下帧外
 
 ## 三、原版 vs 改进版 对比总表
 
-| 对比维度 | 原版 LIMOT | 改进版 LIMOT |
+| 对比维度 | 原版 LIMOT | EKF-LIOMOT |
 |---|---|---|
 | 目标运动模型 | 三次曲线拟合 | 14 维 EKF（恒加速度 + 恒角速度） |
 | 速度获取 | 位姿差分 | EKF 状态 + 因子图显式变量 |

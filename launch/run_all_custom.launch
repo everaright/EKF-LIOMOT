@@ -1,0 +1,38 @@
+<launch>
+    <!--
+      自采数据一键启动：检测器 + LIMOT 里程计 + RViz（无 GPS）。
+
+      用法（一个终端全部起，另一个终端播包）：
+        roslaunch limot run_all_custom.launch
+        rosbag play /home/sunhang/data/jiading.bag
+
+      假设：点云 /velodyne_points，IMU /imu。自采包没有 GPS，
+      因此不启动 navsat 模块（否则 ekf/navsat 会因等 gps/fix 刷错误日志）。
+      检测器默认用 PointPillars(nuScenes)：和 CenterPoint 同为 nuScenes 域
+      （360°、±50m、10 类），但只有 pillar+FPN，比 CenterPoint 的 SECOND 主干轻很多，
+      在 3060 上才可能跑到接近 10Hz。之前用 CenterPoint 实测 3.4s/帧，完全跟不上。
+      如需换回 CenterPoint（精度略高但很慢）：
+        roslaunch limot run_all_custom.launch model_type:=centerpoint_nus
+    -->
+    <arg name="device"       default="cuda:0"/>
+    <arg name="score_thresh" default="0.3"/>
+    <arg name="model_type"   default="pointpillars_nus"/>
+    <arg name="cars_only"    default="false"/>
+
+    <!-- LIMOT 参数：自采 Velodyne（/velodyne_points + /imu） -->
+    <rosparam file="$(find limot)/config/params_hdl64.yaml" command="load"/>
+
+    <!-- 3D 检测器：自采点云话题 -->
+    <include file="$(find limot_detector)/launch/detect3d.launch">
+        <arg name="cloud_topic"  value="/velodyne_points"/>
+        <arg name="device"       value="$(arg device)"/>
+        <arg name="score_thresh" value="$(arg score_thresh)"/>
+        <arg name="model_type"   value="$(arg model_type)"/>
+        <arg name="cars_only"    value="$(arg cars_only)"/>
+    </include>
+
+    <!-- LIMOT 里程计各节点（不含 navsat：自采无 GPS） -->
+    <include file="$(find limot)/launch/include/module_loam.launch"/>
+    <include file="$(find limot)/launch/include/module_robot_state_publisher.launch"/>
+    <include file="$(find limot)/launch/include/module_rviz.launch"/>
+</launch>

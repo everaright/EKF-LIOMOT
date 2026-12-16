@@ -1,0 +1,11 @@
+<launch>
+
+    <arg name="project" default="limot"/>
+    
+    <node pkg="$(arg project)" type="$(arg project)_imuPreintegration"   name="$(arg project)_imuPreintegration"    output="screen" 	respawn="true"/>
+    <node pkg="$(arg project)" type="$(arg project)_imageProjection"     name="$(arg project)_imageProjection"      output="screen"     respawn="true"/>
+    <node pkg="$(arg project)" type="$(arg project)_featureExtraction"   name="$(arg project)_featureExtraction"    output="screen"     respawn="true"/>
+    <!-- output="log": 把 stdout/stderr 写入 ~/.ros/log，便于捕获崩溃时的 assert 信息 -->
+    <node pkg="$(arg project)" type="$(arg project)_mapOptmization"      name="$(arg project)_mapOptmization"       output="log"       respawn="true"/>
+    
+</launch>

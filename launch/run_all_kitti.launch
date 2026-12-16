@@ -1,0 +1,35 @@
+<launch>
+    <!--
+      KITTI 数据集一键启动：检测器 + LIMOT 里程计 + RViz。
+
+      用法（一个终端全部起，另一个终端播包）：
+        roslaunch limot run_all_kitti.launch
+        rosbag play /home/sunhang/data/kitti_2011_09_26_drive_0014_synced.bag
+
+      假设：点云 /points_raw，IMU /imu_raw，带 GPS（启动 navsat）。
+      检测器模型/阈值可用下面参数覆盖，例如：
+        roslaunch limot run_all_kitti.launch device:=cuda:0 score_thresh:=0.3
+    -->
+    <arg name="device"       default="cuda:0"/>
+    <arg name="score_thresh" default="0.3"/>
+    <arg name="model_type"   default="kitti_pointpillars"/>
+    <arg name="cars_only"    default="false"/>
+
+    <!-- LIMOT 参数：KITTI（/points_raw + /imu_raw + GPS） -->
+    <rosparam file="$(find limot)/config/params_kitti.yaml" command="load"/>
+
+    <!-- 3D 检测器：KITTI 点云话题 -->
+    <include file="$(find limot_detector)/launch/detect3d.launch">
+        <arg name="cloud_topic"  value="/points_raw"/>
+        <arg name="device"       value="$(arg device)"/>
+        <arg name="score_thresh" value="$(arg score_thresh)"/>
+        <arg name="model_type"   value="$(arg model_type)"/>
+        <arg name="cars_only"    value="$(arg cars_only)"/>
+    </include>
+
+    <!-- LIMOT 里程计各节点 -->
+    <include file="$(find limot)/launch/include/module_loam.launch"/>
+    <include file="$(find limot)/launch/include/module_robot_state_publisher.launch"/>
+    <include file="$(find limot)/launch/include/module_navsat.launch"/>
+    <include file="$(find limot)/launch/include/module_rviz.launch"/>
+</launch>

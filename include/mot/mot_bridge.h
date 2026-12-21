@@ -186,6 +186,34 @@ public:
         dyn_boxes.clear();
         for (const auto& ob : frames[flow].objects) {
             if (!ob.dynamic) continue;
+
+            // ---- 并集模式：展开 ClassifyDynamic 构造的滤波框集合 ----
+            // 一致帧：集合内是 B_pred 与 B_obs 两个有向框，各自独立裁点即几何并集
+            // （而非取一个外接大框）；漏检/不一致帧：集合内是单个可靠框。
+            // 每个框独立进 dyn_boxes，RemoveDynamicPoints 逐框裁点，效果等于对
+            // 预测框 ∪ 检测框 的并集区域剔除动态点。
+            if (use_union_filter && !ob.bbox_filter_set.empty()) {
+                float vx = ob.disp_vx, vy = ob.disp_vy;
+                if (ob.ekf_state.size() >= 14) {
+                    vx = static_cast<float>(ob.ekf_state[3]);
+                    vy = static_cast<float>(ob.ekf_state[4]);
+                }
+                // bbox_filter_set 内每个框均为 [x,y,z,yaw,l,w,h]，map 系、当前帧时间戳
+                for (const auto& bb : ob.bbox_filter_set) {
+                    if (bb.size() < 7) continue;
+                    DynFilterBox b;
+                    b.x = bb[0]; b.y = bb[1]; b.z = bb[2];
+                    b.yaw = bb[3];
+                    b.l = bb[4]; b.w = bb[5]; b.h = bb[6];
+                    if (!(b.l > 0.2f && b.w > 0.2f && b.h > 0.2f)) continue;
+                    b.vx = vx; b.vy = vy;
+                    b.stamp = frames[flow].timestamp;
+                    dyn_boxes.push_back(b);
+                }
+                continue;
+            }
+
+            // ---- 回退：未启用并集或集合为空，沿用原来的 EKF 后验单框 ----
             DynFilterBox b;
             if (ob.ekf_state.size() >= 14) {
                 b.x = static_cast<float>(ob.ekf_state[0]);

@@ -33,6 +33,7 @@ mot:
     dyn_filter_margin: 0.45   # 动态滤点框平面外扩(m)
     dyn_filter_z_margin: 0.35 # 动态滤点框垂直外扩(m)
     det_dedup: true           # 同一帧检测只消费一次，避免检测滞后时重复喂 EKF
+    use_union_filter: true    # 动态点剔除用「预测框 ∪ 检测框」的真实几何并集（各框独立裁点）；false=仅用 EKF 后验单框
     # ---- 动态目标反哺 ego 里程计（moving landmarks，2026-12-20）----
     dyn_aid_enable: true      # 默认开启：把高质量目标的相对位姿观测并入 IEKF，与静态点面残差联合更新
     dyn_aid_max_targets: 6    # 单帧最多使用的目标数（每个默认贡献 x,y 两行；use_yaw=true 时三行）

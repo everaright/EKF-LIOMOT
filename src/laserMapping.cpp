@@ -1053,6 +1053,7 @@ int main(int argc, char** argv)
         double mot_vel_thr = 1.0, mot_score_thre = 0.5;
         double mot_xmin = -30.0, mot_xmax = 1e9, mot_ymax = 24.0, mot_max_age = 0.6;
         double mot_jerk = 0.25;
+        bool mot_use_union = true;
         nh.param<double>("mot/vel_threshold", mot_vel_thr, 1.0);
         nh.param<double>("mot/score_thre", mot_score_thre, 0.5);
         nh.param<double>("mot/detect_x_min", mot_xmin, -30.0);
@@ -1064,13 +1065,15 @@ int main(int argc, char** argv)
         nh.param<double>("mot/dyn_filter_margin", g_dyn_filter_margin, 0.45);
         nh.param<double>("mot/dyn_filter_z_margin", g_dyn_filter_zmargin, 0.35);
         nh.param<bool>("mot/det_dedup", g_det_dedup, true);
-        g_mot.ConfigureTracking(true, true, true, static_cast<float>(mot_vel_thr),
+        nh.param<bool>("mot/use_union_filter", mot_use_union, true);
+        g_mot.ConfigureTracking(true, mot_use_union, true, static_cast<float>(mot_vel_thr),
                         mot_score_thre, mot_xmin, mot_xmax, mot_ymax, mot_max_age,
                         mot_jerk);
         ROS_INFO("[mot] vel_threshold=%.2f score_thre=%.2f x=[%.1f,%.1f] ymax=%.1f max_age=%.2f "
-                 "sigma_jerk=%.2f dyn_filter=%d(margin=%.2f) dedup=%d",
+                 "sigma_jerk=%.2f dyn_filter=%d(margin=%.2f) dedup=%d union_filter=%d",
                  mot_vel_thr, mot_score_thre, mot_xmin, mot_xmax, mot_ymax, mot_max_age,
-                 mot_jerk, (int)g_dyn_filter_enable, g_dyn_filter_margin, (int)g_det_dedup);
+                 mot_jerk, (int)g_dyn_filter_enable, g_dyn_filter_margin, (int)g_det_dedup,
+                 (int)mot_use_union);
     }
     nh.param<bool>("mot/dyn_aid_enable", g_dyn_aid_enable, true);
     nh.param<int>("mot/dyn_aid_max_targets", g_dyn_aid_max_targets, 6);

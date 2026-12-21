@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>ekf_liomot</name>
+  <version>1.0.0</version>
+
+  <description>
+    EKF-LIOMOT: 仅前端的紧集成 LiDAR-Inertial Odometry + 动态多目标跟踪系统。
+    基于 FAST-LIO 的 IEKF 点面配准前端与 LIMOT 的目标 EKF/MOT，动态目标
+    既在配准前剔除自身点云，又作为 moving landmarks 反哺自车位姿与速度。
+    包含前端建图/MOT 节点以及可选的 3D 检测节点源码与模型配置；
+    检测模型权重不随包分发，按 README 第三节下载并安装环境后即可启用。
+  </description>
+
+  <maintainer email="dev@livoxtech.com">EKF-LIOMOT</maintainer>
+  <license>BSD</license>
+
+  <author email="zhangji@cmu.edu">Ji Zhang</author>
+  <author email="dev@livoxtech.com">FAST-LIO / LIMOT contributors</author>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>visualization_msgs</depend>
+  <depend>roscpp</depend>
+  <depend>std_msgs</depend>
+  <depend>tf</depend>
+  <depend>eigen_conversions</depend>
+  <depend>pcl_ros</depend>
+  <depend>rospy</depend>
+
+  <test_depend>rostest</test_depend>
+  <test_depend>rosbag</test_depend>
+</package>

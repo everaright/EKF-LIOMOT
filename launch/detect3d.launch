@@ -1,0 +1,46 @@
+<launch>
+    <!--
+      Optional 3D object detector for EKF-LIOMOT (source + configs included;
+      .pth weights are NOT in the repo and live in ~/.cache/ekf_liomot/models
+      by default, see README section 3.2). Subscribes to /points_raw and
+      publishes /detect3d in EKF-LIOMOT's expected format.
+
+      Standalone usage:
+        roslaunch ekf_liomot detect3d.launch
+      Or auto-start with the mapping node:
+        roslaunch ekf_liomot kitti_odom.launch detect3d:=true
+    -->
+
+    <!-- Primary cloud topic; extra_cloud_topics are subscribed simultaneously.
+         The node locks onto whichever one actually publishes, so both the
+         KITTI bag (/points_raw) and the Velodyne bag (/velodyne_points) work
+         without changing the launch command. -->
+    <arg name="cloud_topic"   default="/points_raw"/>
+    <!-- 额外订阅的点云话题，逗号分隔；会被解析成真正的 YAML 列表 -->
+    <arg name="extra_cloud_topics" default="/velodyne_points"/>
+    <arg name="detect_topic"  default="/detect3d"/>
+    <arg name="model_type"    default="kitti_pointpillars"/>
+    <!-- kitti_pointpillars | pointpillars_nus | centerpoint_nus -->
+    <arg name="device"        default="cuda:0"/>
+    <arg name="score_thresh"  default="0.3"/>
+    <arg name="cars_only"     default="false"/>
+    <arg name="max_boxes"     default="30"/>
+    <!-- .pth 权重目录；留空则用环境变量 EKFLIOMOT_WEIGHTS_DIR 或 ~/.cache/ekf_liomot/models -->
+    <arg name="weights_dir"   default=""/>
+
+    <node name="detect3d_node" pkg="ekf_liomot" type="detect3d_node.py"
+          output="screen">
+        <param name="cloud_topic"  value="$(arg cloud_topic)"/>
+        <!-- 用 rosparam 而不是 param value，否则 [/a] 会被当成字符串存进参数服务器；
+             必须加 subst_value="true"，否则 $(arg ...) 不会被替换（会变成字面量话题名） -->
+        <rosparam param="extra_cloud_topics" subst_value="true">[$(arg extra_cloud_topics)]</rosparam>
+        <param name="detect_topic" value="$(arg detect_topic)"/>
+        <param name="model_type"   value="$(arg model_type)"/>
+        <param name="model_dir"    value="$(find ekf_liomot)/models"/>
+        <param name="weights_dir"  value="$(arg weights_dir)"/>
+        <param name="device"       value="$(arg device)"/>
+        <param name="score_thresh" value="$(arg score_thresh)"/>
+        <param name="cars_only"    value="$(arg cars_only)"/>
+        <param name="max_boxes"    value="$(arg max_boxes)"/>
+    </node>
+</launch>

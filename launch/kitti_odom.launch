@@ -1,0 +1,47 @@
+<launch>
+  <arg name="rviz" default="true" />
+  <arg name="rviz_soft" default="false" /><!-- 默认用 GPU 硬件渲染；仅当 GL 崩溃/无显卡设备时设 rviz_soft:=true 走软件渲染 -->
+  <!-- 可选：同时启动包内 3D 检测节点（默认关闭；需先按 README 第三节安装 Python 环境并下载模型权重） -->
+  <arg name="detect3d"     default="true" />
+  <arg name="device"       default="cuda:0" />
+  <arg name="score_thresh" default="0.3" />
+  <arg name="model_type"   default="kitti_pointpillars" />
+  <arg name="cars_only"    default="false" />
+  <arg name="weights_dir"  default="" /><!-- .pth 权重目录；留空用 ~/.cache/ekf_liomot/models -->
+  <!-- EKF-LIOMOT: FAST-LIO 点面配准 + 动态目标跟踪/反哺（KITTI 格式数据） -->
+  <rosparam command="load" file="$(find ekf_liomot)/config/kitti_odom.yaml" />
+
+  <param name="feature_extract_enable" type="bool" value="0"/>
+  <param name="point_filter_num" type="int" value="4"/>
+  <param name="max_iteration" type="int" value="4" />
+  <param name="filter_size_surf" type="double" value="0.5" />
+  <param name="filter_size_map" type="double" value="0.5" />
+  <param name="cube_side_length" type="double" value="1000" />
+  <param name="runtime_pos_log_enable" type="bool" value="1" />
+  <param name="pcd_save_enable" type="bool" value="0" />
+
+  <!-- 动态目标反哺 ego 里程计（moving landmarks）；默认开启，可用 dyn_aid:=false 关闭做 A/B -->
+  <arg name="dyn_aid" default="true" />
+  <param name="mot/dyn_aid_enable" type="bool" value="$(arg dyn_aid)" />
+
+  <node pkg="ekf_liomot" type="ekf_liomot_mapping" name="ekf_liomot" output="screen" />
+
+  <!-- 包内 3D 检测器源码随包提供、模型权重按需下载：detect3d:=true 时启动；
+       也可不开此项，单独 roslaunch ekf_liomot detect3d.launch（见 README 第三节） -->
+  <include file="$(find ekf_liomot)/launch/detect3d.launch" if="$(arg detect3d)">
+    <arg name="cloud_topic"  value="/points_raw"/>
+    <arg name="device"       value="$(arg device)"/>
+    <arg name="score_thresh" value="$(arg score_thresh)"/>
+    <arg name="model_type"   value="$(arg model_type)"/>
+    <arg name="cars_only"    value="$(arg cars_only)"/>
+    <arg name="weights_dir"  value="$(arg weights_dir)"/>
+  </include>
+
+  <!-- RViz：PointCloud2 /cloud_registered, Odometry /Odometry, Path /path, 动态框 /limot/mapping/dynamic_boxes -->
+  <group if="$(arg rviz)">
+    <node launch-prefix="nice" pkg="rviz" type="rviz" name="rviz"
+          args="-d $(find ekf_liomot)/rviz_cfg/ekfliomot.rviz">
+      <env name="LIBGL_ALWAYS_SOFTWARE" value="1" if="$(arg rviz_soft)" />
+    </node>
+  </group>
+</launch>

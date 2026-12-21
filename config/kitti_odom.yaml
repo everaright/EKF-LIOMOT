@@ -1,0 +1,58 @@
+common:
+    lid_topic:  "/points_raw"
+    imu_topic:  "/imu_raw"
+    time_sync_en: false
+
+preprocess:
+    lidar_type: 2                # Velodyne
+    scan_line: 64                # KITTI HDL-64E
+    blind: 2
+
+mapping:
+    acc_cov: 0.1
+    gyr_cov: 0.1
+    b_acc_cov: 0.0001
+    b_gyr_cov: 0.0001
+    fov_degree:    180
+    det_range:     100.0
+    extrinsic_T: [ 0, 0, 0]
+    extrinsic_R: [ 1, 0, 0,
+                   0, 1, 0,
+                   0, 0, 1]
+
+mot:
+    vel_threshold: 1.0        # 动态判定速度阈值(m/s)，与原版 LIMOT params_kitti.yaml 一致
+    score_thre: 0.5           # 送入跟踪的最低检测置信度（原版 Scorethre=0.5）
+    detect_x_min: -30.0
+    detect_x_max: 1000000000.0
+    detect_y_max: 24.0
+    detect_max_age: 1.0       # 允许复用的检测框最大时间偏差(s)；CPU 回退时推理约 0.6~0.8s，留足匹配余量
+    # ---- 纯前端增强（2026-12-20）----
+    ekf_sigma_jerk: 0.25      # 目标 EKF 加加速度过程噪声：越小速度估计越稳、静态误判越少（2.0->0.25 静态误触降 2~3 个数量级）
+    dyn_filter_enable: true   # 判定为动态的目标点配准前剔除、不入图（恢复原版 LIMOT 的 dynamBoxBuf 回路）
+    dyn_filter_margin: 0.45   # 动态滤点框平面外扩(m)
+    dyn_filter_z_margin: 0.35 # 动态滤点框垂直外扩(m)
+    det_dedup: true           # 同一帧检测只消费一次，避免检测滞后时重复喂 EKF
+    # ---- 动态目标反哺 ego 里程计（moving landmarks，2026-12-20）----
+    dyn_aid_enable: true      # 默认开启：把高质量目标的相对位姿观测并入 IEKF，与静态点面残差联合更新
+    dyn_aid_max_targets: 6    # 单帧最多使用的目标数（每个默认贡献 x,y 两行；use_yaw=true 时三行）
+    dyn_aid_sigma_pos: 0.25   # 检测框位置噪声基值(m)，随置信度/距离/时延放大
+    dyn_aid_sigma_yaw: 0.12   # 检测框朝向噪声基值(rad)
+    dyn_aid_nis_gate: 13.82   # 2 自由度卡方门限（99.9%）
+    dyn_aid_nis_soft: 6.25    # 2 自由度软门限（90%）；超过后按 nis/soft 放大 R 鲁棒降权
+    dyn_aid_use_yaw: false    # 默认只用位置约束；目标 yaw 有 180° 歧义，强行约束会拧偏 ego 航向
+    dyn_aid_update_yaw: false # 默认动态观测只修正平移、不改航向（避免目标新息系统偏差拧偏航向；静态稀缺时可开）
+    dyn_aid_static_ref: 3000.0 # 静态有效特征参考数（本数据典型值）：低于它时动态权重升高（周围全是车）
+    dyn_aid_static_exp: 0.5   # 静态稀缺度指数 w=(ref/eff)^exp，再限幅到 [w_min,w_max]
+    dyn_aid_w_min: 0.60       # 静态特征充足时的最小权重
+    dyn_aid_w_max: 2.50       # 静态特征极少（如周围全是车）时的最大权重
+    dyn_aid_cov_scale: 1.0    # 目标先验协方差计入 R 的比例
+    dyn_aid_min_score: 0.5    # 参与反哺的最低检测置信度
+    dyn_aid_min_dist: 2.0     # 近处过滤(m)
+    dyn_aid_max_dist: 70.0    # 远处过滤(m)
+
+publish:
+    scan_publish_en:  1
+    dense_publish_en: 1      # 1=用全部去畸变点云作为可视化输入（再由 cloud_voxel_size 限量）；不影响里程计/地图
+    scan_bodyframe_pub_en: 1
+    cloud_voxel_size: 0.25    # 仅对发布的 /cloud_registered 做 0.25m 可视化体素（看清车辆/行人轮廓），不影响里程计/地图；卡可调 0.3~0.5

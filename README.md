@@ -1,6 +1,7 @@
+![EKF-LIOMOT：搭载激光雷达的主角蜗牛与被锁定跟踪的动态目标](figures/snail.png)
 # EKF-LIOMOT
 
-**仅前端的紧集成 LiDAR-Inertial Odometry + 动态多目标跟踪系统**（独立 ROS Noetic 包 `ekf_liomot`）
+**仅前端的紧耦合 LiDAR-Inertial Odometry + 动态多目标跟踪系统**（独立 ROS Noetic 包 `ekf_liomot`）
 
 EKF-LIOMOT 基于 FAST-LIO 的 IEKF 点面配准前端与 LIMOT 的多目标跟踪（MOT），以独立 catkin 包形式
 提供，不再依赖外部 `limot` 工作空间。包内附 3D 检测节点源码与模型配置，模型权重不随仓库分发
@@ -153,17 +154,6 @@ RViz 的 `/cloud_registered` 来自 `feats_undistort`，动态物体仍可见。
 
 ---
 
-
-
-### 1.4 与原完整 LIMOT 改进版的边界说明
-
-原完整 LIMOT 工作空间中基于 GTSAM 后端的部分改进——因子图速度显式变量（`ObjPosVelFactor` /
-`ObjVelPriorFactor`）、跨帧共享尺寸变量（`ObjSizeFactor` / `vertex_id_size`）、前后端阻尼反馈
-（`FeedbackFromBackend`）、快速边际与 LM 收敛即停等——**不在本纯前端独立包内**。本包已移除
-GTSAM 依赖，用前端 14 维 EKF + 动态目标反哺 ego IEKF 承载目标状态估计与融合；引用或写论文时
-请区分"完整 LIMOT+GTSAM 改进版"与"纯前端 EKF-LIOMOT 独立包"。
-
----
 
 ## 二、环境依赖
 

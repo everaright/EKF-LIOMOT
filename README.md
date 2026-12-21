@@ -1,5 +1,5 @@
 # EKF-LIOMOT
-![EKF-LIOMOT：搭载激光雷达的主角蜗牛与被锁定跟踪的动态目标](figures/snail.png)
+![EKF-LIOMOT：](figures/snail.png)
 
 
 **仅前端的紧耦合 LiDAR-Inertial Odometry + 动态多目标跟踪系统**（独立 ROS Noetic 包 `ekf_liomot`）
